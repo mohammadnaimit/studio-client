@@ -170,7 +170,7 @@ export function Footer() {
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@studio.com"
+                  placeholder="mdnaimshamim@gmail.com"
                   aria-label="Email address"
                   className="h-11 rounded-lg border-input bg-background pl-9 md:text-sm"
                 />
@@ -250,10 +250,10 @@ export function Footer() {
             <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
               Need assistance? Email support:{" "}
               <a
-                href="mailto:support@studiospace.io"
+                href="mailto:mdnaimshamim@gmail.com"
                 className="font-medium text-foreground transition-colors hover:text-[#7c3aed] dark:hover:text-[#a78bfa]"
               >
-                support@studiospace.io
+                mdnaimshamim@gmail.com
               </a>
             </p>
           </div>
