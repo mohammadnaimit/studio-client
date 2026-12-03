@@ -2,7 +2,6 @@ import {
   BadgeCheck,
   Camera,
   CircleCheck,
-  Heart,
   MapPin,
   Share2,
   Shield,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { Suspense } from "react";
 import BookingCard from "@/components/bookingCard";
+import { WishlistButton } from "@/components/wishlist-button";
 
 // navbar-এর usePathname কারণে blocking route — ডাটা আসা পর্যন্ত অপেক্ষা করে
 export const instant = false;
@@ -139,13 +139,18 @@ const StudioDetails = async ({
               <Share2 className="size-4" />
               Share
             </button>
-            <button
-              type="button"
-              className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-[#f9fafb] dark:hover:bg-[#1a1a1d]"
-            >
-              <Heart className="size-4" />
-              Wishlist
-            </button>
+            <WishlistButton
+              withLabel
+              studio={{
+                _id: id,
+                title,
+                location,
+                imageUrl: data.imageUrl,
+                hourlyRate,
+                securityDeposit,
+                category,
+              }}
+            />
           </div>
         </div>
 

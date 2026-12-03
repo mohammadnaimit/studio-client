@@ -1,13 +1,13 @@
 import {
   ArrowRight,
   Clapperboard,
-  Heart,
   MapPin,
   Star,
   Users,
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { WishlistButton } from "@/components/wishlist-button";
 
 export type Studio = {
   _id?: string;
@@ -55,13 +55,22 @@ export function StudioCard({ studio }: { studio: Studio }) {
         )}
 
         {/* Favorite */}
-        <button
-          type="button"
-          aria-label="Save to favorites"
-          className="absolute top-3 right-3 rounded-full bg-white/90 p-2 text-neutral-600 shadow-md backdrop-blur transition-colors hover:text-[#7c3aed] dark:bg-black/70 dark:text-neutral-300"
-        >
-          <Heart className="size-4" />
-        </button>
+        {studio._id && (
+          <div className="absolute top-3 right-3 rounded-full bg-white/90 p-2 shadow-md backdrop-blur dark:bg-black/70">
+            <WishlistButton
+              studio={{
+                _id: studio._id,
+                title: studio.title,
+                location: studio.location,
+                imageUrl: studio.imageUrl,
+                hourlyRate: studio.hourlyRate,
+                securityDeposit: studio.securityDeposit,
+                category: studio.category,
+              }}
+              className="p-0"
+            />
+          </div>
+        )}
 
         {/* Price */}
         <span className="absolute bottom-3 left-3 rounded-full bg-black/80 px-3 py-1.5 text-sm font-bold text-white backdrop-blur">

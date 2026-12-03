@@ -4,8 +4,10 @@ import { cn } from "cn";
 import {
   Aperture,
   Bookmark,
+  Calendar,
   ChevronDown,
   CirclePlus,
+  Heart,
   LogOut,
   Menu,
   Moon,
@@ -161,6 +163,22 @@ export function Navbar() {
             >
               <Bookmark className="size-4" />
               My Studio Listings
+            </Link>
+            <Link
+              href="/bookings"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <Calendar className="size-4" />
+              My Bookings
+            </Link>
+            <Link
+              href="/wishlist"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <Heart className="size-4" />
+              Saved Wishlist
             </Link>
             <div className="mx-2 border-t border-border" />
             <button
