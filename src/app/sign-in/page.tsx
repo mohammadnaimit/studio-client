@@ -3,6 +3,7 @@
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 
 const inputClass =
@@ -18,26 +19,45 @@ const SignInPage = () => {
       email: string;
       password: string;
     };
-    console.log("Signing in user:", user);
-    const { data, error } = await authClient.signIn.email({
-      ...user,
-    });
-    if (data) {
+    try {
+      const { data, error } = await authClient.signIn.email({
+        ...user,
+      });
+      if (error)
+        throw new Error(error.message || "Check your email and password.");
+      if (!data) throw new Error("Sign-in could not be completed.");
+
       try {
         localStorage.setItem("user", user.email.split("@")[0]);
       } catch {
         // ignore storage errors
       }
-      window.location.href = "/";
-    }
-    if (error) {
-      console.error("Error signing in user:", error);
+      const next = new URLSearchParams(window.location.search).get("next");
+      window.location.href =
+        next?.startsWith("/") && !next.startsWith("//") ? next : "/";
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: "Could not sign in",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Check your email and password.",
+      });
     }
   };
   const handleGoogleSignIn = async () => {
-    await authClient.signIn.social({
-      provider: "google",
-    });
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+      });
+    } catch {
+      toast.add({
+        type: "error",
+        title: "Google sign-in failed",
+        description: "Please try again.",
+      });
+    }
   };
   return (
     <div className="flex min-h-[75vh] items-center justify-center bg-[#f9fafb] px-4 py-12 dark:bg-[#101012]">

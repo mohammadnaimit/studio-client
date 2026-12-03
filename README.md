@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudioSpace
 
-## Getting Started
+StudioSpace is a marketplace for discovering, listing, and booking creative studios and production spaces.
 
-First, run the development server:
+- **Live site:** Not deployed yet. Add the public URL here after deployment.
+- **Highlights:** Browse studio categories, search and filter listings, save favorites, and view studio details.
+- **Host tools:** Create, edit, and delete studio listings; listing management requires a signed-in account.
+- **Bookings:** Request a reservation and review or cancel pending bookings.
+- **Authentication:** Email/password registration and login with Google sign-in through Better Auth.
+- **Tech stack:** Next.js 16, React 19, TypeScript, Tailwind CSS, Better Auth, and MongoDB.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Local setup
+
+1. Install Node.js 20+ and start the StudioSpace backend (see **Backend requirements** below).
+2. Install client dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Copy `.env.example` to `.env.local` and replace the placeholders.
+4. Start the client:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open [http://localhost:3000](http://localhost:3000).
+
+### Client environment
+
+```env
+BETTER_AUTH_URL=http://localhost:3000
+NEXT_PUBLIC_API_URL=http://localhost:8000
+MONGODB_URI=your-mongodb-connection-string
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Keep database and OAuth credentials private. Configure the Google OAuth callback URL for the local Better Auth endpoint and use the deployed client URL in production.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Backend requirements
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The client expects the API at `NEXT_PUBLIC_API_URL` (defaults to `http://localhost:8000`). The backend must provide:
 
-## Learn More
+- `GET /studios?limit=6` (newest or highest-rated first) and `GET /studios?ownerEmail=...`.
+- `GET /studio/:id`, `POST /add-studio`, `PATCH /studio/:id`, and `DELETE /studio/:id`.
+- `GET /studio/:id/availability?date=YYYY-MM-DD`, returning `{ "availableSlots": ["09:00", "13:00"] }`.
+- `POST /booking`, `GET /bookings?bookerEmail=...`, and `PATCH /booking/:id` to cancel a pending booking.
+- Studio records with `imageUrl` should store a direct, publicly accessible image URL. The client does not upload image files.
+- Studio records with `ownerEmail`, `gallery`, `rating`, `reviewCount`, and `reviews`; booking records with `bookerEmail`, `date`, `startTime`, and `status`.
+- Verify the Better Auth session on every private API call. Never trust `ownerEmail` or `bookerEmail` from a query or request body; derive the identity from the verified session, enforce ownership on edit/delete/cancel, and reject unavailable or overlapping booking slots.
+- For cross-origin requests, allow the deployed client origin with credentials and configure CORS accordingly. Use HTTPS in production.
 
-To learn more about Next.js, take a look at the following resources:
+## Examiner test account
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No shared examiner account is configured. Register an account from `/register` and use those credentials to test sign-in and private pages. Supply a dedicated examiner account before publishing if one is required.

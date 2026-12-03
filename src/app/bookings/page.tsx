@@ -1,5 +1,8 @@
 import { Calendar, MapPin } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CancelBookingButton } from "@/components/cancel-booking-button";
+import { getServerAuthHeaders, getServerSession } from "@/lib/server-session";
 
 // ব্যাকএন্ড থেকে প্রতিবার ফ্রেশ ডাটা — প্রিরেন্ডার নয়
 export const instant = false;
@@ -16,6 +19,7 @@ type Booking = {
   hourlyRate?: number | string;
   status?: string;
   bookedAt?: string;
+  bookerEmail?: string;
 };
 
 const statusClass = (status: string) => {
@@ -23,21 +27,39 @@ const statusClass = (status: string) => {
     return "bg-emerald-50 text-emerald-600 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-500/30";
   if (status === "Cancelled")
     return "bg-red-50 text-red-600 ring-red-200 dark:bg-red-500/15 dark:text-red-400 dark:ring-red-500/30";
+  if (status === "Completed")
+    return "bg-sky-50 text-sky-600 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-400 dark:ring-sky-500/30";
   return "bg-amber-50 text-amber-600 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:ring-amber-500/30";
 };
 
 const MyBookingsPage = async () => {
-  // ব্যাকএন্ড বন্ধ থাকলেও পেজ ক্র্যাশ করবে না
+  const session = await getServerSession();
+  if (!session) redirect("/sign-in?next=/my-bookings");
+
+  const email = session.user.email.toLowerCase();
   let bookings: Booking[] = [];
+  let loadError = false;
   try {
-    const res = await fetch("http://localhost:8000/bookings");
+    const res = await fetch(
+      `http://localhost:8000/bookings?bookerEmail=${encodeURIComponent(email)}`,
+      {
+        cache: "no-store",
+        headers: await getServerAuthHeaders(),
+      },
+    );
+    if (!res.ok) throw new Error(`Booking API returned ${res.status}`);
     const text = await res.text();
     if (text) {
       const data = JSON.parse(text);
-      if (Array.isArray(data)) bookings = data;
+      if (Array.isArray(data)) {
+        bookings = data.filter(
+          (booking: Booking) => booking.bookerEmail?.toLowerCase() === email,
+        );
+      }
     }
-  } catch {
-    bookings = [];
+  } catch (error) {
+    console.error("Could not load bookings:", error);
+    loadError = true;
   }
 
   return (
@@ -67,11 +89,20 @@ const MyBookingsPage = async () => {
                   <th className={thClass}>Hourly Rate</th>
                   <th className={thClass}>Booked On</th>
                   <th className={thClass}>Status</th>
-                  <th className={`${thClass} text-right`}>Details</th>
+                  <th className={`${thClass} text-right`}>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {bookings.length > 0 ? (
+                {loadError ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-6 py-14 text-center text-sm text-red-600"
+                    >
+                      Bookings could not be loaded. Please try again later.
+                    </td>
+                  </tr>
+                ) : bookings.length > 0 ? (
                   bookings.map((booking, index) => {
                     const status = booking.status || "Pending";
                     return (
@@ -138,18 +169,19 @@ const MyBookingsPage = async () => {
 
                         {/* Details */}
                         <td className="px-6 py-4 text-right">
-                          {booking.studioId ? (
-                            <Link
-                              href={`/explore-studios/${booking.studioId}`}
-                              className="font-semibold text-[#7c3aed] transition-colors hover:underline"
-                            >
-                              View Studio
-                            </Link>
-                          ) : (
-                            <span className="text-sm text-muted-foreground">
-                              —
-                            </span>
-                          )}
+                          <div className="flex items-center justify-end gap-3">
+                            {booking.studioId && (
+                              <Link
+                                href={`/studios/${booking.studioId}`}
+                                className="font-semibold text-[#7c3aed] transition-colors hover:underline"
+                              >
+                                View Studio
+                              </Link>
+                            )}
+                            {status === "Pending" && booking._id && (
+                              <CancelBookingButton bookingId={booking._id} />
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );

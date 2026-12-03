@@ -111,7 +111,7 @@ export function Hero() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button
-              render={<Link href="/explore-studios" />}
+              render={<Link href="/studios" />}
               nativeButton={false}
               className="h-11 gap-2 rounded-lg bg-[#7c3aed] px-6 text-sm font-semibold text-white shadow-lg shadow-[#7c3aed]/30 hover:bg-[#6d28d9]"
             >

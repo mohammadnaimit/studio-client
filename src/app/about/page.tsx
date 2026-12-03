@@ -77,7 +77,7 @@ export default function AboutPage() {
                 Become a Verified Host
               </Button>
               <Button
-                render={<Link href="/explore-studios" />}
+                render={<Link href="/studios" />}
                 nativeButton={false}
                 variant="outline"
                 className="h-11 rounded-lg border-border bg-background px-6 text-sm font-semibold text-foreground hover:bg-muted"

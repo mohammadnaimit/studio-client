@@ -10,8 +10,9 @@ import {
   User,
 } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 
 const inputClass =
@@ -19,7 +20,10 @@ const inputClass =
 const labelClass = "text-sm font-semibold text-foreground";
 
 const RegisterPage = () => {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [registering, setRegistering] = useState(false);
 
   const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,24 +32,68 @@ const RegisterPage = () => {
       name: string;
       email: string;
       password: string;
+      image: string;
     };
-    console.log("Registering user:", user);
 
-    const { data, error } = await authClient.signUp.email({
-      ...user,
-    });
-    if (data) {
-      redirect("/");
+    if (
+      user.password.length < 6 ||
+      !/[A-Z]/.test(user.password) ||
+      !/[a-z]/.test(user.password)
+    ) {
+      setPasswordError(
+        "Use at least 6 characters, including an uppercase and a lowercase letter.",
+      );
+      toast.add({
+        type: "error",
+        title: "Password does not meet the requirements",
+        description:
+          "Use at least 6 characters, including an uppercase and a lowercase letter.",
+      });
+      return;
     }
-    if (error) {
-      console.error("Error registering user:", error);
+
+    setPasswordError("");
+    setRegistering(true);
+    try {
+      const { data, error } = await authClient.signUp.email({
+        name: user.name,
+        email: user.email,
+        password: user.password,
+        image: user.image || undefined,
+      });
+
+      if (error) throw new Error(error.message || "Please try again.");
+      if (!data) throw new Error("The account could not be created.");
+
+      toast.add({
+        type: "success",
+        title: "Account created!",
+        description: "Sign in to start using StudioSpace.",
+      });
+      router.push("/sign-in");
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: "Could not create account",
+        description:
+          error instanceof Error ? error.message : "Please try again.",
+      });
+    } finally {
+      setRegistering(false);
     }
   };
   const handleGoogleSignIn = async () => {
-    const data = await authClient.signIn.social({
-      provider: "google",
-    });
-    console.log(data);
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+      });
+    } catch {
+      toast.add({
+        type: "error",
+        title: "Google sign-in failed",
+        description: "Please try again.",
+      });
+    }
   };
 
   return (
@@ -99,6 +147,22 @@ const RegisterPage = () => {
           </div>
 
           <div>
+            <label htmlFor="register-image" className={labelClass}>
+              Profile Photo URL{" "}
+              <span className="font-normal text-muted-foreground">
+                (optional)
+              </span>
+            </label>
+            <input
+              id="register-image"
+              name="image"
+              type="url"
+              placeholder="https://example.com/photo.jpg"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
             <label htmlFor="register-password" className={labelClass}>
               Password
             </label>
@@ -125,13 +189,25 @@ const RegisterPage = () => {
                 )}
               </button>
             </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              At least 6 characters, with uppercase and lowercase letters.
+            </p>
+            {passwordError && (
+              <p
+                role="alert"
+                className="mt-1.5 text-xs font-medium text-red-600"
+              >
+                {passwordError}
+              </p>
+            )}
           </div>
 
           <button
             type="submit"
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#7c3aed] text-sm font-bold text-white shadow-md transition-colors hover:bg-[#6d28d9]"
+            disabled={registering}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#7c3aed] text-sm font-bold text-white shadow-md transition-colors hover:bg-[#6d28d9] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Create Account
+            {registering ? "Creating account..." : "Create Account"}
             <ArrowRight className="size-4" />
           </button>
         </form>

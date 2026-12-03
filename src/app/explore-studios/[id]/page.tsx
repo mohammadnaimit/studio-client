@@ -1,14 +1,16 @@
 import {
   BadgeCheck,
-  Camera,
   CircleCheck,
   MapPin,
   Share2,
   Shield,
   Star,
 } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import BookingCard from "@/components/bookingCard";
+import { StudioGallery } from "@/components/studio-gallery";
 import { WishlistButton } from "@/components/wishlist-button";
 
 // navbar-এর usePathname কারণে blocking route — ডাটা আসা পর্যন্ত অপেক্ষা করে
@@ -28,9 +30,19 @@ type StudioData = {
   capacity?: number | string;
   overview?: string;
   imageUrl?: string;
+  gallery?: string[];
   amenities?: string[] | string;
   hostName?: string;
   hostEmail?: string;
+  rating?: number | string;
+  reviewCount?: number;
+  reviews?: {
+    _id?: string;
+    reviewerName?: string;
+    rating?: number | string;
+    comment?: string;
+    createdAt?: string;
+  }[];
 };
 
 const ExploreStudioDetailsPage = ({
@@ -77,14 +89,42 @@ const StudioDetails = async ({
   params: Promise<{ id: string }>;
 }) => {
   const { id } = await params;
-  // ব্যাকএন্ড বন্ধ/খালি রেসপন্স হলেও পেজ ক্র্যাশ করবে না
+  let notFoundStudio = false;
+  let loadError = false;
   let data: StudioData = {};
   try {
-    const res = await fetch(`http://localhost:8000/studio/${id}`);
-    const text = await res.text();
-    if (text) data = JSON.parse(text);
-  } catch {
-    data = {};
+    const res = await fetch(`http://localhost:8000/studio/${id}`, {
+      cache: "no-store",
+    });
+    if (res.status === 404) {
+      notFoundStudio = true;
+    } else if (!res.ok) {
+      throw new Error(`Studio API returned ${res.status}`);
+    } else {
+      data = await res.json();
+    }
+  } catch (error) {
+    console.error("Could not load studio details:", error);
+    loadError = true;
+  }
+  if (notFoundStudio) notFound();
+  if (loadError) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
+        <h1 className="text-2xl font-bold text-foreground">
+          Studio details could not be loaded
+        </h1>
+        <p className="mt-2 max-w-md text-sm text-muted-foreground">
+          The studio service is temporarily unavailable. Please try again later.
+        </p>
+        <Link
+          href="/studios"
+          className="mt-5 rounded-lg bg-[#7c3aed] px-5 py-3 text-sm font-bold text-white hover:bg-[#6d28d9]"
+        >
+          Back to studios
+        </Link>
+      </div>
+    );
   }
 
   const title = data.title || "Untitled Studio";
@@ -99,6 +139,14 @@ const StudioDetails = async ({
   const image =
     data.imageUrl ||
     "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200";
+  const gallery = [
+    ...new Set(
+      [data.imageUrl, ...(data.gallery || [])].filter((url): url is string =>
+        Boolean(url),
+      ),
+    ),
+  ];
+  if (gallery.length === 0) gallery.push(image);
 
   // amenities অ্যারে বা স্ট্রিং — দুটোই চলবে
   const amenities: string[] = Array.isArray(data.amenities)
@@ -154,33 +202,7 @@ const StudioDetails = async ({
           </div>
         </div>
 
-        {/* Gallery */}
-        <div className="mt-6">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted shadow-sm">
-            {/* biome-ignore lint/performance/noImgElement: dynamic backend URL */}
-            <img
-              src={image}
-              alt={title}
-              className="h-full w-full object-cover"
-            />
-            <span className="absolute right-4 bottom-4 rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white backdrop-blur">
-              <Camera className="mr-1.5 inline size-3.5" />
-              Photo 1 of 1
-            </span>
-          </div>
-
-          <div className="mt-4 flex gap-3">
-            <div className="h-20 w-28 overflow-hidden rounded-xl border-2 border-[#7c3aed] shadow-sm">
-              {/* biome-ignore lint/performance/noImgElement: dynamic backend URL */}
-              <img
-                src={image}
-                alt={`${title} thumbnail 1`}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="h-20 w-28 overflow-hidden rounded-xl border border-border bg-muted shadow-sm" />
-          </div>
-        </div>
+        <StudioGallery title={title} images={gallery} />
 
         {/* Content + booking */}
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -205,7 +227,12 @@ const StudioDetails = async ({
                 <p className={labelClass}>Client Rating</p>
                 <p className={`${valueClass} flex items-center gap-1.5`}>
                   <Star className="size-4 fill-amber-400 text-amber-400" />
-                  5.0 <span className="text-sm font-normal">(19)</span>
+                  {data.rating ? Number(data.rating).toFixed(1) : "New"}
+                  {data.reviewCount !== undefined && (
+                    <span className="text-sm font-normal">
+                      ({data.reviewCount})
+                    </span>
+                  )}
                 </p>
               </div>
             </div>
@@ -238,6 +265,43 @@ const StudioDetails = async ({
               </div>
             </div>
 
+            <div className={cardClass}>
+              <h2 className="text-xl font-bold text-foreground">
+                Creator Reviews
+              </h2>
+              {data.reviews?.length ? (
+                <div className="mt-4 space-y-4">
+                  {data.reviews.map((review, index) => (
+                    <article
+                      key={review._id || `${review.reviewerName}-${index}`}
+                      className="border-t border-border pt-4 first:border-0 first:pt-0"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="font-semibold text-foreground">
+                          {review.reviewerName || "StudioSpace creator"}
+                        </p>
+                        {review.rating !== undefined && (
+                          <span className="flex items-center gap-1 text-sm font-bold text-foreground">
+                            <Star className="size-4 fill-amber-400 text-amber-400" />
+                            {Number(review.rating).toFixed(1)}
+                          </span>
+                        )}
+                      </div>
+                      {review.comment && (
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                          {review.comment}
+                        </p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  This studio has no creator reviews yet.
+                </p>
+              )}
+            </div>
+
             {/* Host */}
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm dark:bg-[#161618]">
               <div className="flex items-center gap-4">
@@ -265,7 +329,7 @@ const StudioDetails = async ({
           </div>
 
           {/* Booking card */}
-          <BookingCard studio={data} />
+          <BookingCard studio={{ ...data, _id: id }} />
         </div>
       </div>
     </div>

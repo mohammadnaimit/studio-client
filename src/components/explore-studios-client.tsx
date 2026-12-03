@@ -1,9 +1,9 @@
 "use client";
 
+import { cn } from "cn";
 import { RotateCcw, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { type Studio, StudioCard } from "@/components/studio-card";
-import { cn } from "cn";
 
 // add-studio form-এর category list-এর সাথে মেলে
 const categoryList = [
@@ -26,7 +26,13 @@ const toNumber = (value: number | string | undefined) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
+export function ExploreStudiosClient({
+  studios,
+  loadError = false,
+}: {
+  studios: Studio[];
+  loadError?: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [category, setCategory] = useState("All");
@@ -134,9 +140,8 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
             </p>
           </div>
           <p className="pt-1 text-sm text-muted-foreground">
-            Showing <span className="font-bold text-foreground">
-              {filtered.length}
-            </span>{" "}
+            Showing{" "}
+            <span className="font-bold text-foreground">{filtered.length}</span>{" "}
             creative spaces
           </p>
         </div>
@@ -264,7 +269,16 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
 
         {/* Cards grid */}
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.length > 0 ? (
+          {loadError ? (
+            <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center md:col-span-2 lg:col-span-3">
+              <p className="font-bold text-foreground">
+                Studios could not be loaded
+              </p>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Please check back when the studio service is available.
+              </p>
+            </div>
+          ) : filtered.length > 0 ? (
             filtered.map((studio) => (
               <StudioCard key={studio._id} studio={studio} />
             ))

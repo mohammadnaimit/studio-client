@@ -18,11 +18,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/explore-studios", label: "Explore Studios" },
+  { href: "/studios", label: "Explore Studios" },
   { href: "/#how-it-works", label: "How It Works" },
   { href: "/about", label: "About Us" },
 ];
@@ -36,6 +37,8 @@ export function Navbar() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  // session যাচাই চলাকালীন Sign In/Register দেখানো হয় না (reload-এ flash হয় না)
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));
@@ -58,7 +61,7 @@ export function Navbar() {
         // ignore storage errors
       }
     };
-    loadUser();
+    loadUser().finally(() => setAuthReady(true));
   }, []);
 
   useEffect(() => {
@@ -94,6 +97,11 @@ export function Navbar() {
     setAvatar(null);
     setEmail(null);
     setMenuOpen(false);
+    toast.add({
+      type: "success",
+      title: "Signed out",
+      description: "You have been signed out successfully.",
+    });
   };
 
   const userMenu = user && (
@@ -157,7 +165,7 @@ export function Navbar() {
               Add New Studio
             </Link>
             <Link
-              href="/my-studio-listings"
+              href="/my-listings"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
@@ -165,7 +173,7 @@ export function Navbar() {
               My Studio Listings
             </Link>
             <Link
-              href="/bookings"
+              href="/my-bookings"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
@@ -247,26 +255,31 @@ export function Navbar() {
           >
             {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </Button>
-          {user ? (
-            userMenu
+          {authReady ? (
+            user ? (
+              userMenu
+            ) : (
+              <>
+                <Button
+                  variant="ghost"
+                  render={<Link href="/sign-in" />}
+                  nativeButton={false}
+                  className="h-9 px-3 text-muted-foreground hover:text-foreground"
+                >
+                  Sign In
+                </Button>
+                <Button
+                  render={<Link href="/register" />}
+                  nativeButton={false}
+                  className="h-9 rounded-lg bg-[#7c3aed] px-5 font-semibold text-white shadow-sm hover:bg-[#6d28d9]"
+                >
+                  Register
+                </Button>
+              </>
+            )
           ) : (
-            <>
-              <Button
-                variant="ghost"
-                render={<Link href="/sign-in" />}
-                nativeButton={false}
-                className="h-9 px-3 text-muted-foreground hover:text-foreground"
-              >
-                Sign In
-              </Button>
-              <Button
-                render={<Link href="/register" />}
-                nativeButton={false}
-                className="h-9 rounded-lg bg-[#7c3aed] px-5 font-semibold text-white shadow-sm hover:bg-[#6d28d9]"
-              >
-                Register
-              </Button>
-            </>
+            // session যাচাই চলাকালীন খালি জায়গা — reload-এ Sign In flash হবে না
+            <span className="h-9 w-36" aria-hidden="true" />
           )}
         </div>
 
@@ -281,7 +294,7 @@ export function Navbar() {
           >
             {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </Button>
-          {userMenu}
+          {authReady && userMenu}
           <Button
             variant="ghost"
             size="icon"
@@ -322,7 +335,7 @@ export function Navbar() {
               );
             })}
           </nav>
-          {!user && (
+          {authReady && !user && (
             <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
               <Button
                 variant="ghost"

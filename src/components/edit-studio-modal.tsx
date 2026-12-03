@@ -35,6 +35,13 @@ export function EditStudioModal({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const router = useRouter();
+  const closeEditor = () => {
+    if (defaultOpen) {
+      router.push("/my-listings");
+    } else {
+      setOpen(false);
+    }
+  };
 
   // amenities অ্যারে বা স্ট্রিং — দুটোই চলবে
   const saved = Array.isArray(studio.amenities)
@@ -57,13 +64,17 @@ export function EditStudioModal({
       });
       if (!res.ok) throw new Error("Update failed");
 
-      setOpen(false);
       router.refresh();
       toast.add({
         type: "success",
         title: "Studio workspace updated successfully!",
         description: "Your changes are now live.",
       });
+      if (defaultOpen) {
+        router.push("/my-listings");
+      } else {
+        setOpen(false);
+      }
     } catch (err) {
       toast.add({
         type: "error",
@@ -88,9 +99,9 @@ export function EditStudioModal({
         // biome-ignore lint/a11y/noStaticElementInteractions: backdrop — Escape ও ক্লোস বাটন দিয়েও বন্ধ করা যায়
         <div
           className="fixed inset-0 z-50 overflow-y-auto bg-black/60 p-4 backdrop-blur-sm sm:p-6"
-          onClick={() => setOpen(false)}
+          onClick={closeEditor}
           onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(false);
+            if (e.key === "Escape") closeEditor();
           }}
         >
           <div
@@ -105,7 +116,7 @@ export function EditStudioModal({
               {/* Header */}
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={closeEditor}
                 className="flex items-center gap-1.5 text-sm font-bold text-[#7c3aed] transition-colors hover:text-[#6d28d9] dark:text-[#a78bfa]"
               >
                 <ArrowLeft className="size-4" />
@@ -124,7 +135,7 @@ export function EditStudioModal({
                 <button
                   type="button"
                   aria-label="Close"
-                  onClick={() => setOpen(false)}
+                  onClick={closeEditor}
                   className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-[#f9fafb] hover:text-foreground dark:hover:bg-[#101012]"
                 >
                   <X className="size-5" />
@@ -258,8 +269,10 @@ export function EditStudioModal({
                     <input
                       id="edit-image"
                       name="imageUrl"
+                      type="url"
                       defaultValue={studio.imageUrl || ""}
                       className={inputClass}
+                      placeholder="https://..."
                     />
                   </div>
                 </div>

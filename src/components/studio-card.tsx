@@ -1,10 +1,4 @@
-import {
-  ArrowRight,
-  Clapperboard,
-  MapPin,
-  Star,
-  Users,
-} from "lucide-react";
+import { ArrowRight, Clapperboard, MapPin, Star, Users } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { WishlistButton } from "@/components/wishlist-button";
@@ -22,6 +16,8 @@ export type Studio = {
   amenities?: string[] | string;
   hostName?: string;
   hostEmail?: string;
+  ownerEmail?: string;
+  rating?: string | number;
 };
 
 export function StudioCard({ studio }: { studio: Studio }) {
@@ -81,7 +77,7 @@ export function StudioCard({ studio }: { studio: Studio }) {
         {/* Rating */}
         <span className="absolute right-3 bottom-3 flex items-center gap-1 rounded-full bg-black/80 px-2.5 py-1.5 text-xs font-bold text-white backdrop-blur">
           <Star className="size-3.5 fill-amber-400 text-amber-400" />
-          5.0
+          {studio.rating ? Number(studio.rating).toFixed(1) : "New"}
         </span>
       </div>
 
@@ -119,7 +115,7 @@ export function StudioCard({ studio }: { studio: Studio }) {
             type="button"
             nativeButton={false}
             className="mt-4 h-11 w-full gap-2 rounded-xl bg-neutral-900 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
-            render={<Link href={`/explore-studios/${studio._id}`} />}
+            render={<Link href={`/studios/${studio._id}`} />}
           >
             View Details
             <ArrowRight className="size-4" />

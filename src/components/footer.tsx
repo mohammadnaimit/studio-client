@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type FormEvent, type SVGProps, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
 
 const guarantees = [
   {
@@ -25,20 +26,20 @@ const guarantees = [
 ];
 
 const exploreLinks = [
-  { label: "All Workspaces", href: "/explore-studios" },
+  { label: "All Workspaces", href: "/studios" },
   { label: "How It Works", href: "/how-it-works" },
   { label: "Host Your Studio", href: "/add-studio" },
-  { label: "Booking History", href: "/bookings" },
+  { label: "Booking History", href: "/my-bookings" },
 ];
 
 const categoryLinks = [
-  { label: "Photo Studios", href: "/explore-studios?category=Photo%20Studio" },
-  { label: "Cinema & Sound Stages", href: "/explore-studios?category=Sound%20Stage" },
-  { label: "Podcast Lounges", href: "/explore-studios?category=Podcast%20Room" },
-  { label: "Music & Dolby Suites", href: "/explore-studios?category=Music%20Suite" },
+  { label: "Photo Studios", href: "/studios?category=Photo%20Studio" },
+  { label: "Cinema & Sound Stages", href: "/studios?category=Sound%20Stage" },
+  { label: "Podcast Lounges", href: "/studios?category=Podcast%20Room" },
+  { label: "Music & Dolby Suites", href: "/studios?category=Music%20Suite" },
   {
     label: "Art & Ceramic Workshops",
-    href: "/explore-studios?category=Art%20Workshop",
+    href: "/studios?category=Art%20Workshop",
   },
 ];
 
@@ -97,9 +98,21 @@ export function Footer() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim()) {
+      toast.add({
+        type: "warning",
+        title: "Email required",
+        description: "Please enter your email address to subscribe.",
+      });
+      return;
+    }
     setSubscribed(true);
     setEmail("");
+    toast.add({
+      type: "success",
+      title: "Subscribed!",
+      description: "Thanks for joining our creator newsletter.",
+    });
   };
 
   return (

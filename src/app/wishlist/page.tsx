@@ -4,6 +4,7 @@ import { Heart, MapPin, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WishlistButton } from "@/components/wishlist-button";
+import { toast } from "@/components/ui/toast";
 import {
   getWishlist,
   removeFromWishlist,
@@ -51,7 +52,7 @@ const WishlistPage = () => {
               Tap the heart on any studio card to save it here.
             </p>
             <Link
-              href="/explore-studios"
+              href="/studios"
               className="mt-6 inline-flex h-11 items-center rounded-xl bg-[#7c3aed] px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#6d28d9]"
             >
               Explore Studios
@@ -109,14 +110,21 @@ const WishlistPage = () => {
 
                   <div className="mt-4 flex gap-2">
                     <Link
-                      href={`/explore-studios/${studio._id}`}
+                      href={`/studios/${studio._id}`}
                       className="flex h-10 flex-1 items-center justify-center rounded-xl bg-neutral-900 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
                     >
                       View Details
                     </Link>
                     <button
                       type="button"
-                      onClick={() => removeFromWishlist(studio._id)}
+                      onClick={() => {
+                        removeFromWishlist(studio._id);
+                        toast.add({
+                          type: "info",
+                          title: "Removed from wishlist",
+                          description: studio.title || "Untitled Studio",
+                        });
+                      }}
                       aria-label="Remove from wishlist"
                       className="flex size-10 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:border-red-300 hover:text-red-600 dark:hover:border-red-500/40"
                     >

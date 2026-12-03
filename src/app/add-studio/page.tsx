@@ -11,7 +11,8 @@ import {
   User,
   Users,
 } from "lucide-react";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Toaster, toast } from "@/components/ui/toast";
+import { toast } from "@/components/ui/toast";
+import { authClient } from "@/lib/auth-client";
 
 const categories = [
   "Photo Studio",
@@ -58,10 +60,46 @@ const iconClass =
   "pointer-events-none absolute top-1/2 left-3 flex -translate-y-1/2 text-muted-foreground";
 
 export default function AddStudioPage() {
+  const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [loadingSession, setLoadingSession] = useState(true);
+  const [host, setHost] = useState<{ name: string; email: string } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    let active = true;
+    authClient
+      .getSession()
+      .then(({ data, error }) => {
+        if (error) throw new Error(error.message);
+        if (!data?.user) {
+          router.replace("/sign-in?next=/add-studio");
+          return;
+        }
+        if (active) {
+          setHost({ name: data.user.name, email: data.user.email });
+          setLoadingSession(false);
+        }
+      })
+      .catch((error: unknown) => {
+        toast.add({
+          type: "error",
+          title: "Could not verify your account",
+          description:
+            error instanceof Error ? error.message : "Please sign in again.",
+        });
+        router.replace("/sign-in?next=/add-studio");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!host) return;
     const form = event.currentTarget;
     setSaving(true);
 
@@ -72,8 +110,9 @@ export default function AddStudioPage() {
       hourlyRate: Number(formData.get("hourlyRate")),
       securityDeposit: Number(formData.get("securityDeposit")),
       amenities: formData.getAll("amenities"),
-      hostName: "Mohammad Naim",
-      hostEmail: "mdnaimshamim@gmail.com",
+      hostName: host.name,
+      hostEmail: host.email,
+      ownerEmail: host.email,
     };
 
     try {
@@ -86,7 +125,10 @@ export default function AddStudioPage() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to save studio listing");
+        const details = await response.text();
+        throw new Error(
+          details || `Backend returned status ${response.status}.`,
+        );
       }
 
       toast.add({
@@ -95,23 +137,34 @@ export default function AddStudioPage() {
         description:
           "Your creative workspace is now live and discoverable by creators.",
       });
-      form.reset();
+      router.push("/my-listings");
     } catch (error) {
       console.error(error);
       toast.add({
         type: "error",
         title: "Could not publish the studio",
         description:
-          "Something went wrong while saving your listing. Please try again.",
+          error instanceof Error
+            ? error.message
+            : "Something went wrong while saving your listing.",
       });
     } finally {
       setSaving(false);
     }
   };
 
+  if (loadingSession) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="animate-pulse text-sm font-semibold text-[#7c3aed]">
+          Checking your StudioSpace account...
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#f9fafb] py-10 dark:bg-[#101012] sm:py-14">
-      <Toaster />
       <div className="mx-auto w-full max-w-4xl px-4">
         <div className="rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-10 dark:bg-card">
           {/* Header */}
@@ -338,14 +391,14 @@ export default function AddStudioPage() {
                   <User className="size-4" />
                   Host Name:{" "}
                   <span className="rounded bg-[#7c3aed]/15 px-1.5 py-0.5 font-semibold text-[#7c3aed] dark:bg-[#7c3aed]/25 dark:text-[#c4b5fd]">
-                    Mohammad Naim
+                    {host?.name}
                   </span>
                 </span>
                 <span className="flex items-center gap-2 text-muted-foreground">
                   <Mail className="size-4" />
                   Host Email:{" "}
                   <span className="font-medium text-foreground">
-                    mdnaimshamim@gmail.com
+                    {host?.email}
                   </span>
                 </span>
               </div>

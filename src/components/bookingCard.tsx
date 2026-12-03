@@ -1,7 +1,18 @@
 "use client";
 
 import { Calendar, Star } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
+import { authClient } from "@/lib/auth-client";
 
 type BookingCardProps = {
   studio: {
@@ -11,21 +22,47 @@ type BookingCardProps = {
     imageUrl?: string;
     hourlyRate?: number | string;
     securityDeposit?: number | string;
+    rating?: number | string;
   };
 };
 
+const today = new Date().toISOString().slice(0, 10);
+
 const BookingCard = ({ studio }: BookingCardProps) => {
+  const router = useRouter();
   const hourlyRate = studio.hourlyRate ?? 0;
   const securityDeposit = studio.securityDeposit ?? 0;
   const [booking, setBooking] = useState(false);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState(today);
+  const [selectedSlot, setSelectedSlot] = useState("");
 
-  const handleBooking = async (e: React.FormEvent) => {
+  const handleBooking = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!selectedSlot) {
+      setError("Choose an available start time before requesting a booking.");
+      return;
+    }
+
     setBooking(true);
     setError("");
     try {
-      const res = await fetch(`http://localhost:8000/booking`, {
+      const { data: session, error: sessionError } =
+        await authClient.getSession();
+      if (sessionError) throw new Error(sessionError.message);
+      if (!session?.user) {
+        toast.add({
+          type: "warning",
+          title: "Sign in to book a studio",
+          description: "Create an account or sign in before requesting a slot.",
+        });
+        setBooking(false);
+        router.push("/sign-in?next=/my-bookings");
+        return;
+      }
+
+      const res = await fetch("http://localhost:8000/booking", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -37,14 +74,38 @@ const BookingCard = ({ studio }: BookingCardProps) => {
           imageUrl: studio.imageUrl || "",
           hourlyRate,
           securityDeposit,
+          bookerEmail: session.user.email,
+          date,
+          startTime: selectedSlot,
           status: "Pending",
           bookedAt: new Date().toISOString(),
         }),
       });
-      if (!res.ok) throw new Error("booking failed");
-      window.location.href = "/bookings";
-    } catch {
-      setError("Could not book this workspace. Please try again.");
+      if (!res.ok) {
+        const details = await res.text();
+        throw new Error(
+          details || `Booking API returned status ${res.status}.`,
+        );
+      }
+      toast.add({
+        type: "success",
+        title: "Booking requested!",
+        description: "Your reservation is now pending host approval.",
+      });
+      setOpen(false);
+      // reload নয় — client-side navigation, toast থেকে যাবে
+      router.push("/my-bookings");
+    } catch (bookingError: unknown) {
+      const message =
+        bookingError instanceof Error
+          ? bookingError.message
+          : "Something went wrong. Please try again.";
+      toast.add({
+        type: "error",
+        title: "Could not book this workspace",
+        description: message,
+      });
+      setError(message);
       setBooking(false);
     }
   };
@@ -60,7 +121,7 @@ const BookingCard = ({ studio }: BookingCardProps) => {
         </p>
         <span className="flex items-center gap-1 text-sm font-bold text-foreground">
           <Star className="size-4 fill-amber-400 text-amber-400" />
-          5.0
+          {studio.rating ? Number(studio.rating).toFixed(1) : "New"}
         </span>
       </div>
 
@@ -83,15 +144,60 @@ const BookingCard = ({ studio }: BookingCardProps) => {
         </p>
       </div>
 
-      <button
-        type="button"
-        onClick={handleBooking}
-        disabled={booking}
-        className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#7c3aed] text-sm font-bold text-white shadow-md transition-colors hover:bg-[#6d28d9] disabled:opacity-60"
-      >
-        <Calendar className="size-4.5" />
-        {booking ? "Booking..." : "Book Workspace Now"}
-      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#7c3aed] text-sm font-bold text-white shadow-md transition-colors hover:bg-[#6d28d9] disabled:opacity-60">
+          <Calendar className="size-4.5" />
+          Book Workspace Now
+        </DialogTrigger>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Request a studio booking</DialogTitle>
+            <DialogDescription>
+              Pick a date and an available start time. Your request will be sent
+              to the host as pending.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleBooking} className="space-y-4">
+            <label className="block text-sm font-semibold text-foreground">
+              Booking date
+              <input
+                type="date"
+                required
+                min={today}
+                value={date}
+                onChange={(event) => {
+                  setDate(event.target.value);
+                  setError("");
+                }}
+                className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm"
+              />
+            </label>
+            <label className="block text-sm font-semibold text-foreground">
+              Start time
+              <input
+                type="time"
+                required
+                value={selectedSlot}
+                onChange={(event) => setSelectedSlot(event.target.value)}
+                disabled={booking}
+                className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm disabled:opacity-60"
+              />
+            </label>
+            {error && (
+              <p role="alert" className="text-sm text-red-600">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={booking || !selectedSlot}
+              className="flex h-11 w-full items-center justify-center rounded-lg bg-[#7c3aed] px-4 text-sm font-bold text-white transition-colors hover:bg-[#6d28d9] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {booking ? "Requesting..." : "Request booking"}
+            </button>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {error && (
         <p className="mt-3 text-center text-xs font-semibold text-red-600 dark:text-red-400">

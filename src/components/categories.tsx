@@ -89,7 +89,7 @@ export function Categories() {
             </h2>
           </div>
           <Link
-            href="/explore-studios"
+            href="/studios"
             className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#7c3aed] transition-colors hover:text-[#6d28d9] dark:text-[#a78bfa] dark:hover:text-[#c4b5fd]"
           >
             Explore All Workspaces
@@ -102,9 +102,7 @@ export function Categories() {
           {categories.map((category) => (
             <Link
               key={category.title}
-              href={`/explore-studios?category=${encodeURIComponent(
-                category.value,
-              )}`}
+              href={`/studios?category=${encodeURIComponent(category.value)}`}
               className="group flex flex-col rounded-xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-[#7c3aed]/40 hover:shadow-md"
             >
               <span

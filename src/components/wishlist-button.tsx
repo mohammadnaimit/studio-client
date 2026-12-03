@@ -3,6 +3,7 @@
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "cn";
+import { toast } from "@/components/ui/toast";
 import {
   isInWishlist,
   subscribeWishlist,
@@ -33,7 +34,13 @@ export function WishlistButton({
 
   const handleClick = () => {
     if (!studio._id) return;
-    setSaved(toggleWishlist(studio));
+    const added = toggleWishlist(studio);
+    setSaved(added);
+    toast.add({
+      type: added ? "success" : "info",
+      title: added ? "Saved to wishlist" : "Removed from wishlist",
+      description: studio.title || "Untitled Studio",
+    });
   };
 
   return (
