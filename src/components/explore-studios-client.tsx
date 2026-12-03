@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { RotateCcw, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { type Studio, StudioCard } from "@/components/studio-card";
 import { cn } from "cn";
@@ -63,7 +63,6 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
     setMaxRate("");
     setAppliedRate({ min: null, max: null });
     setSort("newest");
-    // URL থেকেও category param মুছে দেওয়া
     window.history.replaceState(null, "", window.location.pathname);
   };
 
@@ -116,28 +115,25 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
     return list;
   }, [studios, category, appliedRate, submittedQuery, sort]);
 
-  const hasActiveFilters =
-    category !== "All" || appliedRate.min !== null || appliedRate.max !== null;
-
   return (
-    <div className="min-h-screen bg-[#f9fafb] py-14 dark:bg-[#101012] sm:py-20">
+    <div className="min-h-screen bg-[#f9fafb] py-12 dark:bg-[#101012] sm:py-16">
       <div className="mx-auto w-full max-w-6xl px-6">
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#7c3aed]/10 px-3 py-1.5 text-xs font-bold tracking-[0.14em] text-[#7c3aed] uppercase dark:bg-[#7c3aed]/20 dark:text-[#a78bfa]">
-              <SlidersHorizontal className="size-3.5" />
+              <Sparkles className="size-3.5" />
               Full Marketplace Catalog
             </span>
             <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight text-foreground sm:text-4xl">
               Explore Creative Studios
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               Discover sound stages, photography cycloramas, podcast hubs, and
               mixing rooms
             </p>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="pt-1 text-sm text-muted-foreground">
             Showing <span className="font-bold text-foreground">
               {filtered.length}
             </span>{" "}
@@ -163,12 +159,12 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search studios by title, equipment, city..."
                 aria-label="Search studios"
-                className="h-11 w-full rounded-xl border border-border bg-background pr-4 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed]/20 focus:outline-none"
+                className="h-11 w-full rounded-lg border border-border bg-background pr-4 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-[#7c3aed] focus:ring-2 focus:ring-[#7c3aed]/20 focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="h-11 shrink-0 rounded-xl bg-[#7c3aed] px-7 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#6d28d9]"
+              className="h-11 shrink-0 rounded-lg bg-[#7c3aed] px-8 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#6d28d9]"
             >
               Search
             </button>
@@ -176,7 +172,7 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
               value={sort}
               onChange={(e) => setSort(e.target.value)}
               aria-label="Sort studios"
-              className="h-11 shrink-0 rounded-xl border border-border bg-background px-4 text-sm font-medium text-foreground focus:border-[#7c3aed] focus:outline-none"
+              className="h-11 shrink-0 rounded-lg border border-border bg-background px-4 text-sm font-medium text-foreground focus:border-[#7c3aed] focus:outline-none"
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -190,7 +186,7 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
           <div className="mt-4 flex flex-col gap-4 border-t border-border pt-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Category chips */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+              <span className="mr-1 flex items-center gap-1.5 text-xs font-bold tracking-wide text-muted-foreground">
                 <SlidersHorizontal className="size-3.5" />
                 Category:
               </span>
@@ -201,7 +197,7 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
                   "rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
                   category === "All"
                     ? "bg-[#7c3aed] text-white shadow-sm"
-                    : "border border-border bg-background text-muted-foreground hover:border-[#7c3aed]/40 hover:text-foreground",
+                    : "bg-muted text-muted-foreground hover:bg-[#7c3aed]/10 hover:text-[#7c3aed]",
                 )}
               >
                 All
@@ -215,7 +211,7 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
                     "rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
                     category === item
                       ? "bg-[#7c3aed] text-white shadow-sm"
-                      : "border border-border bg-background text-muted-foreground hover:border-[#7c3aed]/40 hover:text-foreground",
+                      : "bg-muted text-muted-foreground hover:bg-[#7c3aed]/10 hover:text-[#7c3aed]",
                   )}
                 >
                   {item}
@@ -225,7 +221,7 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
 
             {/* Rate range */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+              <span className="mr-1 text-xs font-bold tracking-wide text-muted-foreground">
                 Rate:
               </span>
               <input
@@ -266,18 +262,6 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
           </div>
         </div>
 
-        {/* Active filter notice */}
-        {hasActiveFilters && (
-          <p className="mt-4 text-sm text-muted-foreground">
-            Filtering by{" "}
-            <span className="font-bold text-foreground">
-              {category !== "All" ? category : "all categories"}
-            </span>
-            {appliedRate.min !== null && ` · from $${appliedRate.min}`}
-            {appliedRate.max !== null && ` · up to $${appliedRate.max}`}
-          </p>
-        )}
-
         {/* Cards grid */}
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.length > 0 ? (
@@ -293,7 +277,7 @@ export function ExploreStudiosClient({ studios }: { studios: Studio[] }) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-5 h-10 rounded-xl bg-[#7c3aed] px-6 text-sm font-bold text-white transition-colors hover:bg-[#6d28d9]"
+                className="mt-5 h-10 rounded-lg bg-[#7c3aed] px-6 text-sm font-bold text-white transition-colors hover:bg-[#6d28d9]"
               >
                 Reset Filters
               </button>

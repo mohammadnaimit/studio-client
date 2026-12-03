@@ -49,14 +49,14 @@ export function StudioCard({ studio }: { studio: Studio }) {
 
         {/* Category badge */}
         {studio.category && (
-          <span className="absolute top-3 left-3 rounded-full bg-[#7c3aed] px-3 py-1 text-xs font-bold text-white shadow-md">
+          <span className="absolute top-3 left-3 rounded-full bg-[#7c3aed]/85 px-3 py-1 text-xs font-bold text-white shadow-md backdrop-blur">
             {studio.category}
           </span>
         )}
 
         {/* Favorite */}
         {studio._id && (
-          <div className="absolute top-3 right-3 rounded-full bg-white/90 p-2 shadow-md backdrop-blur dark:bg-black/70">
+          <div className="absolute top-3 right-3 rounded-full bg-black/50 p-2 shadow-md backdrop-blur">
             <WishlistButton
               studio={{
                 _id: studio._id,
@@ -67,15 +67,15 @@ export function StudioCard({ studio }: { studio: Studio }) {
                 securityDeposit: studio.securityDeposit,
                 category: studio.category,
               }}
-              className="p-0"
+              className="p-0 text-white hover:text-[#7c3aed] dark:text-white"
             />
           </div>
         )}
 
         {/* Price */}
         <span className="absolute bottom-3 left-3 rounded-full bg-black/80 px-3 py-1.5 text-sm font-bold text-white backdrop-blur">
-          ${studio.hourlyRate ?? 0}{" "}
-          <span className="font-normal text-neutral-300">/ hr</span>
+          ${studio.hourlyRate ?? 0}
+          <span className="ml-1 font-normal text-neutral-300">/ hr</span>
         </span>
 
         {/* Rating */}
