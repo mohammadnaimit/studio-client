@@ -25,18 +25,21 @@ const guarantees = [
 ];
 
 const exploreLinks = [
-  { label: "All Workspaces", href: "/studios" },
+  { label: "All Workspaces", href: "/explore-studios" },
   { label: "How It Works", href: "/how-it-works" },
   { label: "Host Your Studio", href: "/add-studio" },
   { label: "Booking History", href: "/bookings" },
 ];
 
 const categoryLinks = [
-  { label: "Photo Studios", href: "/studios" },
-  { label: "Cinema & Sound Stages", href: "/studios" },
-  { label: "Podcast Lounges", href: "/studios" },
-  { label: "Music & Dolby Suites", href: "/studios" },
-  { label: "Art & Ceramic Workshops", href: "/studios" },
+  { label: "Photo Studios", href: "/explore-studios?category=Photo%20Studio" },
+  { label: "Cinema & Sound Stages", href: "/explore-studios?category=Sound%20Stage" },
+  { label: "Podcast Lounges", href: "/explore-studios?category=Podcast%20Room" },
+  { label: "Music & Dolby Suites", href: "/explore-studios?category=Music%20Suite" },
+  {
+    label: "Art & Ceramic Workshops",
+    href: "/explore-studios?category=Art%20Workshop",
+  },
 ];
 
 function XIcon(props: SVGProps<SVGSVGElement>) {

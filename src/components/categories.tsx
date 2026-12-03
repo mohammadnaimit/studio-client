@@ -12,6 +12,8 @@ import Link from "next/link";
 
 type Category = {
   title: string;
+  /** explore page-এ যে category value দিয়ে filter হয় */
+  value: string;
   description: string;
   count: string;
   icon: LucideIcon;
@@ -22,6 +24,7 @@ type Category = {
 const categories: Category[] = [
   {
     title: "Photo Studios",
+    value: "Photo Studio",
     description:
       "Cyclorama walls, natural daylight lofts, and pro foto lighting setups.",
     count: "24+ Spaces",
@@ -31,6 +34,7 @@ const categories: Category[] = [
   },
   {
     title: "Sound Stages",
+    value: "Sound Stage",
     description:
       "Acoustic blackboxes, green screens, camlock power, and drive-in access.",
     count: "16+ Spaces",
@@ -40,6 +44,7 @@ const categories: Category[] = [
   },
   {
     title: "Podcast Rooms",
+    value: "Podcast Room",
     description:
       "Turnkey audio/video recording with multi-cam 4K switchers and Shure mics.",
     count: "19+ Spaces",
@@ -49,6 +54,7 @@ const categories: Category[] = [
   },
   {
     title: "Music Suites",
+    value: "Music Suite",
     description:
       "Dolby Atmos monitoring, analog consoles, vocal booths, and live rooms.",
     count: "14+ Spaces",
@@ -58,6 +64,7 @@ const categories: Category[] = [
   },
   {
     title: "Art Workshops",
+    value: "Art Workshop",
     description:
       "Ceramic kilns, pottery wheels, printmaking presses, and raw maker space.",
     count: "11+ Spaces",
@@ -82,7 +89,7 @@ export function Categories() {
             </h2>
           </div>
           <Link
-            href="/studios"
+            href="/explore-studios"
             className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#7c3aed] transition-colors hover:text-[#6d28d9] dark:text-[#a78bfa] dark:hover:text-[#c4b5fd]"
           >
             Explore All Workspaces
@@ -95,7 +102,9 @@ export function Categories() {
           {categories.map((category) => (
             <Link
               key={category.title}
-              href="/studios"
+              href={`/explore-studios?category=${encodeURIComponent(
+                category.value,
+              )}`}
               className="group flex flex-col rounded-xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-[#7c3aed]/40 hover:shadow-md"
             >
               <span
