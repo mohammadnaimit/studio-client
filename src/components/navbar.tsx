@@ -69,12 +69,19 @@ export function Navbar() {
     syncHash();
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
-  }, []);
+  }, [pathname]);
 
-  const isActive = (href: string) =>
-    href.startsWith("/#")
-      ? pathname === "/" && hash === href.slice(1)
-      : pathname === href;
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/" && hash === "";
+    if (href.startsWith("/#")) {
+      return pathname === "/" && hash === href.slice(1);
+    }
+    return pathname === href;
+  };
+  const handleNavClick = (href: string) => {
+    setHash(href.startsWith("/#") ? href.slice(1) : "");
+    setMobileOpen(false);
+  };
 
   const toggleTheme = () => {
     const next = !dark;
@@ -231,6 +238,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={() => handleNavClick(link.href)}
                 className={cn(
                   "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   active
@@ -322,7 +330,7 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => handleNavClick(link.href)}
                   className={cn(
                     "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                     active
