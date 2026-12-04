@@ -65,11 +65,14 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
+    setHash(window.location.hash);
+  }, [pathname]);
+
+  useEffect(() => {
     const syncHash = () => setHash(window.location.hash);
-    syncHash();
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
-  }, [pathname]);
+  }, []);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/" && hash === "";
@@ -79,6 +82,7 @@ export function Navbar() {
     return pathname === href;
   };
   const handleNavClick = (href: string) => {
+    if (!href.startsWith("/#")) window.scrollTo(0, 0);
     setHash(href.startsWith("/#") ? href.slice(1) : "");
     setMobileOpen(false);
   };

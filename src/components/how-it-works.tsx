@@ -7,9 +7,8 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react";
-import Link from "next/link";
 import { Fragment } from "react";
-import { Button } from "@/components/ui/button";
+import { ExploreStudiosCta } from "@/components/explore-studios-cta";
 
 type Step = {
   number: string;
@@ -121,14 +120,7 @@ export function HowItWorks() {
 
         {/* CTA */}
         <div className="mt-12 flex justify-center">
-          <Button
-            render={<Link href="/explore-studios" />}
-            nativeButton={false}
-            className="h-12 gap-2 rounded-lg bg-[#7c3aed] px-7 text-sm font-semibold text-white shadow-lg shadow-[#7c3aed]/30 hover:bg-[#6d28d9]"
-          >
-            Start Exploring Workspaces
-            <ArrowRight className="size-4" />
-          </Button>
+          <ExploreStudiosCta />
         </div>
       </div>
     </section>

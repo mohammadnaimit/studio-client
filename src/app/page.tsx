@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AboutPreview } from "@/components/about-preview";
 import { Categories } from "@/components/categories";
 import { FeaturedStudios } from "@/components/featured-studios";
 import { Hero } from "@/components/hero";
@@ -31,6 +32,7 @@ export default function Home() {
         <FeaturedStudios />
       </Suspense>
       <HowItWorks />
+      <AboutPreview />
     </div>
   );
 }
