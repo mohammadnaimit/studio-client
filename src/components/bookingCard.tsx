@@ -227,7 +227,7 @@ const BookingCard = ({ studio }: BookingCardProps) => {
                   setDate(event.target.value);
                   setError("");
                 }}
-                className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm dark:[color-scheme:dark]"
               />
             </label>
             <label className="block text-sm font-semibold text-foreground">
