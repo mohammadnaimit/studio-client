@@ -118,7 +118,7 @@ const StudioDetails = async ({
           The studio service is temporarily unavailable. Please try again later.
         </p>
         <Link
-          href="/studios"
+          href="/explore-studios"
           className="mt-5 rounded-lg bg-[#7c3aed] px-5 py-3 text-sm font-bold text-white hover:bg-[#6d28d9]"
         >
           Back to studios

@@ -115,7 +115,7 @@ export function StudioCard({ studio }: { studio: Studio }) {
             type="button"
             nativeButton={false}
             className="mt-4 h-11 w-full gap-2 rounded-xl bg-neutral-900 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
-            render={<Link href={`/studios/${studio._id}`} />}
+            render={<Link href={`/explore-studios/${studio._id}`} />}
           >
             View Details
             <ArrowRight className="size-4" />

@@ -1,7 +1,8 @@
-import { ExternalLink, FileText, MapPin, Pencil, Plus } from "lucide-react";
+import { ExternalLink, FileText, MapPin, Plus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import DeleteStudioDialog from "@/components/delete-studio-dialog";
+import { EditStudioModal } from "@/components/edit-studio-modal";
 import type { Studio } from "@/components/studio-card";
 import { getServerAuthHeaders, getServerSession } from "@/lib/server-session";
 
@@ -13,7 +14,7 @@ const thClass =
 
 const MyStudioListing = async () => {
   const session = await getServerSession();
-  if (!session) redirect("/sign-in?next=/my-listings");
+  if (!session) redirect("/sign-in?next=/my-studio-listings");
 
   const email = session.user.email.toLowerCase();
   const res = await fetch(
@@ -134,20 +135,13 @@ const MyStudioListing = async () => {
                       <td className="px-6 py-4">
                         <div className="flex items-center justify-end gap-2">
                           <Link
-                            href={`/studios/${studio._id}`}
+                            href={`/explore-studios/${studio._id}`}
                             aria-label="View listing"
                             className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-[#f9fafb] hover:text-[#7c3aed] dark:hover:bg-[#101012]"
                           >
                             <ExternalLink className="size-4" />
                           </Link>
-                          <Link
-                            href={`/studios/edit/${studio._id}`}
-                            aria-label="Edit listing"
-                            className="rounded-lg p-2 text-sky-600 transition-colors hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-500/10"
-                          >
-                            <span className="sr-only">Edit listing</span>
-                            <Pencil className="size-4" />
-                          </Link>
+                          <EditStudioModal studio={studio} />
                           <DeleteStudioDialog studio={studio} />
                         </div>
                       </td>

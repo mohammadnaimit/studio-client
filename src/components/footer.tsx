@@ -26,10 +26,10 @@ const guarantees = [
 ];
 
 const exploreLinks = [
-  { label: "All Workspaces", href: "/studios" },
+  { label: "All Workspaces", href: "/explore-studios" },
   { label: "How It Works", href: "/how-it-works" },
   { label: "Host Your Studio", href: "/add-studio" },
-  { label: "Booking History", href: "/my-bookings" },
+  { label: "Booking History", href: "/bookings" },
 ];
 
 const categoryLinks = [

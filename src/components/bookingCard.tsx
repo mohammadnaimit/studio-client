@@ -58,7 +58,7 @@ const BookingCard = ({ studio }: BookingCardProps) => {
           description: "Create an account or sign in before requesting a slot.",
         });
         setBooking(false);
-        router.push("/sign-in?next=/my-bookings");
+        router.push("/sign-in?next=/bookings");
         return;
       }
 
@@ -94,7 +94,7 @@ const BookingCard = ({ studio }: BookingCardProps) => {
       });
       setOpen(false);
       // reload নয় — client-side navigation, toast থেকে যাবে
-      router.push("/my-bookings");
+      router.push("/bookings");
     } catch (bookingError: unknown) {
       const message =
         bookingError instanceof Error

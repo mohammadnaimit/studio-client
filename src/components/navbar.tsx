@@ -23,7 +23,7 @@ import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/studios", label: "Explore Studios" },
+  { href: "/explore-studios", label: "Explore Studios" },
   { href: "/#how-it-works", label: "How It Works" },
   { href: "/about", label: "About Us" },
 ];
@@ -165,7 +165,7 @@ export function Navbar() {
               Add New Studio
             </Link>
             <Link
-              href="/my-listings"
+              href="/my-studio-listings"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
@@ -173,7 +173,7 @@ export function Navbar() {
               My Studio Listings
             </Link>
             <Link
-              href="/my-bookings"
+              href="/bookings"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >

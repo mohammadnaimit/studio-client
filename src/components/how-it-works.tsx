@@ -122,7 +122,7 @@ export function HowItWorks() {
         {/* CTA */}
         <div className="mt-12 flex justify-center">
           <Button
-            render={<Link href="/studios" />}
+            render={<Link href="/explore-studios" />}
             nativeButton={false}
             className="h-12 gap-2 rounded-lg bg-[#7c3aed] px-7 text-sm font-semibold text-white shadow-lg shadow-[#7c3aed]/30 hover:bg-[#6d28d9]"
           >

@@ -34,7 +34,7 @@ const statusClass = (status: string) => {
 
 const MyBookingsPage = async () => {
   const session = await getServerSession();
-  if (!session) redirect("/sign-in?next=/my-bookings");
+  if (!session) redirect("/sign-in?next=/bookings");
 
   const email = session.user.email.toLowerCase();
   let bookings: Booking[] = [];
@@ -172,7 +172,7 @@ const MyBookingsPage = async () => {
                           <div className="flex items-center justify-end gap-3">
                             {booking.studioId && (
                               <Link
-                                href={`/studios/${booking.studioId}`}
+                                href={`/explore-studios/${booking.studioId}`}
                                 className="font-semibold text-[#7c3aed] transition-colors hover:underline"
                               >
                                 View Studio

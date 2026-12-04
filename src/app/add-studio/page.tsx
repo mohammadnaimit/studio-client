@@ -137,7 +137,7 @@ export default function AddStudioPage() {
         description:
           "Your creative workspace is now live and discoverable by creators.",
       });
-      router.push("/my-listings");
+      router.push("/my-studio-listings");
     } catch (error) {
       console.error(error);
       toast.add({

@@ -37,7 +37,7 @@ export function EditStudioModal({
   const router = useRouter();
   const closeEditor = () => {
     if (defaultOpen) {
-      router.push("/my-listings");
+      router.push("/my-studio-listings");
     } else {
       setOpen(false);
     }
@@ -71,7 +71,7 @@ export function EditStudioModal({
         description: "Your changes are now live.",
       });
       if (defaultOpen) {
-        router.push("/my-listings");
+        router.push("/my-studio-listings");
       } else {
         setOpen(false);
       }

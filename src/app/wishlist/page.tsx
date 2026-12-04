@@ -52,7 +52,7 @@ const WishlistPage = () => {
               Tap the heart on any studio card to save it here.
             </p>
             <Link
-              href="/studios"
+              href="/explore-studios"
               className="mt-6 inline-flex h-11 items-center rounded-xl bg-[#7c3aed] px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#6d28d9]"
             >
               Explore Studios
@@ -110,7 +110,7 @@ const WishlistPage = () => {
 
                   <div className="mt-4 flex gap-2">
                     <Link
-                      href={`/studios/${studio._id}`}
+                      href={`/explore-studios/${studio._id}`}
                       className="flex h-10 flex-1 items-center justify-center rounded-xl bg-neutral-900 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
                     >
                       View Details
