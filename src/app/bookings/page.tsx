@@ -1,7 +1,7 @@
 import { Calendar, MapPin } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CancelBookingButton } from "@/components/cancel-booking-button";
+import { CancelBookingButton } from "@/components/bookings/cancel-booking-button";
 import { getServerAuthHeaders, getServerSession } from "@/lib/server-session";
 
 // ব্যাকএন্ড থেকে প্রতিবার ফ্রেশ ডাটা — প্রিরেন্ডার নয়

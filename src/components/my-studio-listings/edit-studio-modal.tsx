@@ -3,8 +3,8 @@
 import { ArrowLeft, Image, Mail, MapPin, Pencil, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Studio } from "@/components/studio-card";
-import { StudioImageUpload } from "@/components/studio-image-upload";
+import type { Studio } from "@/components/shared/studio-card";
+import { StudioImageUpload } from "@/components/shared/studio-image-upload";
 import { toast } from "@/components/ui/toast";
 
 const inputClass =

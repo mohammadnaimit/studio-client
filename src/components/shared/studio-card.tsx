@@ -1,7 +1,7 @@
 import { ArrowRight, Clapperboard, MapPin, Star, Users } from "lucide-react";
 import Link from "next/link";
+import { WishlistButton } from "@/components/shared/wishlist-button";
 import { Button } from "@/components/ui/button";
-import { WishlistButton } from "@/components/wishlist-button";
 
 export type Studio = {
   _id?: string;

@@ -1,6 +1,6 @@
 import { connection } from "next/server";
-import { ExploreStudiosClient } from "@/components/explore-studios-client";
-import type { Studio } from "@/components/studio-card";
+import { ExploreStudiosClient } from "@/components/explore-studios/explore-studios-client";
+import type { Studio } from "@/components/shared/studio-card";
 
 export const instant = false;
 

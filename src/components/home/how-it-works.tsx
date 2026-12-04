@@ -8,7 +8,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Fragment } from "react";
-import { ExploreStudiosCta } from "@/components/explore-studios-cta";
+import { ExploreStudiosCta } from "@/components/home/explore-studios-cta";
 
 type Step = {
   number: string;

@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { RotateCcw, Search, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { type Studio, StudioCard } from "@/components/studio-card";
+import { type Studio, StudioCard } from "@/components/shared/studio-card";
 
 // add-studio form-এর category list-এর সাথে মেলে
 const categoryList = [

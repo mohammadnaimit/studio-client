@@ -9,9 +9,9 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import BookingCard from "@/components/bookingCard";
-import { StudioGallery } from "@/components/studio-gallery";
-import { WishlistButton } from "@/components/wishlist-button";
+import { WishlistButton } from "@/components/shared/wishlist-button";
+import BookingCard from "@/components/studio-details/bookingCard";
+import { StudioGallery } from "@/components/studio-details/studio-gallery";
 
 // navbar-এর usePathname কারণে blocking route — ডাটা আসা পর্যন্ত অপেক্ষা করে
 export const instant = false;

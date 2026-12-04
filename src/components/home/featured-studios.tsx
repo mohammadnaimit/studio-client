@@ -1,7 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { connection } from "next/server";
-import type { Studio } from "@/components/studio-card";
-import { StudioCard } from "@/components/studio-card";
+import type { Studio } from "@/components/shared/studio-card";
+import { StudioCard } from "@/components/shared/studio-card";
 
 export async function FeaturedStudios() {
   await connection();

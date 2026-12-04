@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import { AboutPreview } from "@/components/about-preview";
-import { Categories } from "@/components/categories";
-import { FeaturedStudios } from "@/components/featured-studios";
-import { Hero } from "@/components/hero";
-import { HowItWorks } from "@/components/how-it-works";
+import { AboutPreview } from "@/components/home/about-preview";
+import { Categories } from "@/components/home/categories";
+import { FeaturedStudios } from "@/components/home/featured-studios";
+import { Hero } from "@/components/home/hero";
+import { HowItWorks } from "@/components/home/how-it-works";
 
 export const instant = false;
 

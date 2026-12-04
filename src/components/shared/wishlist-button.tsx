@@ -1,8 +1,8 @@
 "use client";
 
+import { cn } from "cn";
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
-import { cn } from "cn";
 import { toast } from "@/components/ui/toast";
 import {
   isInWishlist,

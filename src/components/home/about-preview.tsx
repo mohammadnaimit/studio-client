@@ -1,4 +1,9 @@
-import { ArrowRight, CalendarCheck2, Clapperboard, UsersRound } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarCheck2,
+  Clapperboard,
+  UsersRound,
+} from "lucide-react";
 import Link from "next/link";
 
 const highlights = [
@@ -35,8 +40,8 @@ export function AboutPreview() {
           </h2>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             StudioSpace brings creators and independent studio hosts together.
-            Explore distinctive workspaces, compare the details that matter,
-            and book time that fits your production.
+            Explore distinctive workspaces, compare the details that matter, and
+            book time that fits your production.
           </p>
           <Link
             href="/about"

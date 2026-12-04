@@ -1,9 +1,9 @@
 import { ExternalLink, FileText, MapPin, Plus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import DeleteStudioDialog from "@/components/delete-studio-dialog";
-import { EditStudioModal } from "@/components/edit-studio-modal";
-import type { Studio } from "@/components/studio-card";
+import DeleteStudioDialog from "@/components/my-studio-listings/delete-studio-dialog";
+import { EditStudioModal } from "@/components/my-studio-listings/edit-studio-modal";
+import type { Studio } from "@/components/shared/studio-card";
 import { getServerAuthHeaders, getServerSession } from "@/lib/server-session";
 
 // ব্যাকএন্ড থেকে প্রতিবার ফ্রেশ ডাটা — প্রিরেন্ডার নয়

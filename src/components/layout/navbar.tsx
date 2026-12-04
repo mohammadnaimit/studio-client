@@ -65,7 +65,7 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    setHash(window.location.hash);
+    setHash(pathname === "/" ? window.location.hash : "");
   }, [pathname]);
 
   useEffect(() => {

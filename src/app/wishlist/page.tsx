@@ -3,7 +3,7 @@
 import { Heart, MapPin, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { WishlistButton } from "@/components/wishlist-button";
+import { WishlistButton } from "@/components/shared/wishlist-button";
 import { toast } from "@/components/ui/toast";
 import {
   getWishlist,
