@@ -18,6 +18,8 @@ export type Studio = {
   hostEmail?: string;
   ownerEmail?: string;
   rating?: string | number;
+  openingTime?: string;
+  closingTime?: string;
 };
 
 export function StudioCard({ studio }: { studio: Studio }) {

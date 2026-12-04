@@ -2,7 +2,7 @@
 
 import { Calendar, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -37,10 +37,68 @@ const BookingCard = ({ studio }: BookingCardProps) => {
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(today);
   const [selectedSlot, setSelectedSlot] = useState("");
+  const [availableSlots, setAvailableSlots] = useState<string[]>([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    if (!studio._id) {
+      setAvailabilityError("Studio information is unavailable.");
+      return;
+    }
+
+    const controller = new AbortController();
+    const loadAvailability = async () => {
+      setAvailabilityLoading(true);
+      setAvailabilityError("");
+      setAvailableSlots([]);
+      setSelectedSlot("");
+
+      try {
+        const response = await fetch(
+          `http://localhost:8000/studio/${studio._id}/availability?date=${encodeURIComponent(date)}`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) {
+          const details = await response.text();
+          throw new Error(
+            details || `Availability API returned status ${response.status}.`,
+          );
+        }
+
+        const payload: unknown = await response.json();
+        if (
+          typeof payload !== "object" ||
+          payload === null ||
+          !("availableSlots" in payload) ||
+          !Array.isArray(payload.availableSlots) ||
+          !payload.availableSlots.every(
+            (slot: unknown) => typeof slot === "string",
+          )
+        ) {
+          throw new Error("The availability response was invalid.");
+        }
+        setAvailableSlots(payload.availableSlots);
+      } catch (availabilityError: unknown) {
+        if (controller.signal.aborted) return;
+        setAvailabilityError(
+          availabilityError instanceof Error
+            ? availabilityError.message
+            : "Could not load available times.",
+        );
+      } finally {
+        if (!controller.signal.aborted) setAvailabilityLoading(false);
+      }
+    };
+
+    void loadAvailability();
+    return () => controller.abort();
+  }, [date, open, studio._id]);
 
   const handleBooking = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!selectedSlot) {
+    if (!selectedSlot || !availableSlots.includes(selectedSlot)) {
       setError("Choose an available start time before requesting a booking.");
       return;
     }
@@ -174,15 +232,41 @@ const BookingCard = ({ studio }: BookingCardProps) => {
             </label>
             <label className="block text-sm font-semibold text-foreground">
               Start time
-              <input
-                type="time"
+              <select
                 required
                 value={selectedSlot}
                 onChange={(event) => setSelectedSlot(event.target.value)}
-                disabled={booking}
+                disabled={
+                  booking || availabilityLoading || !availableSlots.length
+                }
                 className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-sm disabled:opacity-60"
-              />
+              >
+                <option value="">
+                  {availabilityLoading
+                    ? "Loading available times..."
+                    : availableSlots.length
+                      ? "Choose a start time"
+                      : "No available times"}
+                </option>
+                {availableSlots.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
+              </select>
             </label>
+            {availabilityError && (
+              <p role="alert" className="text-sm text-red-600">
+                Could not load available times: {availabilityError}
+              </p>
+            )}
+            {!availabilityLoading &&
+              !availabilityError &&
+              availableSlots.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  No time slots are available for this date. Try another date.
+                </p>
+              )}
             {error && (
               <p role="alert" className="text-sm text-red-600">
                 {error}
@@ -190,7 +274,12 @@ const BookingCard = ({ studio }: BookingCardProps) => {
             )}
             <button
               type="submit"
-              disabled={booking || !selectedSlot}
+              disabled={
+                booking ||
+                availabilityLoading ||
+                !selectedSlot ||
+                !availableSlots.includes(selectedSlot)
+              }
               className="flex h-11 w-full items-center justify-center rounded-lg bg-[#7c3aed] px-4 text-sm font-bold text-white transition-colors hover:bg-[#6d28d9] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {booking ? "Requesting..." : "Request booking"}

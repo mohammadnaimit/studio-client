@@ -31,7 +31,11 @@ export function CancelBookingButton({ bookingId }: { bookingId: string }) {
         },
       );
       if (!response.ok) {
-        throw new Error(`Booking API returned ${response.status}`);
+        const details = await response.text();
+        const message = details.trimStart().startsWith("<")
+          ? `Booking API returned ${response.status}`
+          : details;
+        throw new Error(message || `Booking API returned ${response.status}`);
       }
 
       toast.add({

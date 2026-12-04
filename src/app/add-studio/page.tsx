@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { StudioImageUpload } from "@/components/studio-image-upload";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -62,6 +63,8 @@ const iconClass =
 export default function AddStudioPage() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
   const [loadingSession, setLoadingSession] = useState(true);
   const [host, setHost] = useState<{ name: string; email: string } | null>(
     null,
@@ -100,10 +103,21 @@ export default function AddStudioPage() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!host) return;
+    if (imageUploading) return;
     const form = event.currentTarget;
+    const formData = new FormData(form);
+    const openingTime = String(formData.get("openingTime") || "");
+    const closingTime = String(formData.get("closingTime") || "");
+    if (openingTime >= closingTime) {
+      toast.add({
+        type: "error",
+        title: "Invalid studio hours",
+        description: "Closing time must be later than opening time.",
+      });
+      return;
+    }
     setSaving(true);
 
-    const formData = new FormData(form);
     const data = {
       ...Object.fromEntries(formData.entries()),
       capacity: Number(formData.get("capacity")),
@@ -319,26 +333,47 @@ export default function AddStudioPage() {
               </div>
             </div>
 
-            {/* Image URL */}
-            <div className="space-y-2">
-              <Label htmlFor="imageUrl" className={labelClass}>
-                Studio Image URL{" "}
-                <span className="font-normal text-muted-foreground">
-                  (Direct link from ImgBB, Unsplash, or CDN)
-                </span>
-              </Label>
-              <div className="relative">
-                <span className={iconClass}>
-                  <Image className="size-4" />
-                </span>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="openingTime" className={labelClass}>
+                  Opening Time <span className={starClass}>*</span>
+                </Label>
                 <Input
-                  id="imageUrl"
-                  name="imageUrl"
-                  type="url"
-                  className={inputClass}
-                  placeholder="https://images.unsplash.com/photo-..."
+                  id="openingTime"
+                  name="openingTime"
+                  type="time"
+                  required
+                  defaultValue="09:00"
+                  className="h-11 bg-background dark:bg-input/30"
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="closingTime" className={labelClass}>
+                  Closing Time <span className={starClass}>*</span>
+                </Label>
+                <Input
+                  id="closingTime"
+                  name="closingTime"
+                  type="time"
+                  required
+                  defaultValue="18:00"
+                  className="h-11 bg-background dark:bg-input/30"
+                />
+              </div>
+              <p className="text-sm text-muted-foreground sm:col-span-2">
+                Bookable times are offered in one-hour slots within these hours.
+              </p>
+            </div>
+
+            {/* Studio image */}
+            <div className="space-y-2">
+              <Label className={labelClass}>Studio Image</Label>
+              <StudioImageUpload
+                id="imageUrl"
+                value={imageUrl}
+                onChange={setImageUrl}
+                onUploadingChange={setImageUploading}
+              />
             </div>
 
             {/* Amenities */}
@@ -407,10 +442,14 @@ export default function AddStudioPage() {
             {/* Submit */}
             <Button
               type="submit"
-              disabled={saving}
+              disabled={saving || imageUploading}
               className="h-12 w-full gap-2 rounded-xl bg-[#7c3aed] text-sm font-bold text-white shadow-lg shadow-[#7c3aed]/30 hover:bg-[#6d28d9]"
             >
-              {saving ? "Publishing..." : "Publish Studio Listing"}
+              {imageUploading
+                ? "Uploading image..."
+                : saving
+                  ? "Publishing..."
+                  : "Publish Studio Listing"}
               <ArrowRight className="size-4" />
             </Button>
           </form>

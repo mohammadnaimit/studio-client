@@ -83,7 +83,7 @@ const MyStudioListing = async () => {
                       {/* Studio Space */}
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                          <div className="h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
                             {studio.imageUrl ? (
                               // biome-ignore lint/performance/noImgElement: dynamic backend URL
                               <img

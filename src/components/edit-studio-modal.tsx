@@ -4,6 +4,7 @@ import { ArrowLeft, Image, Mail, MapPin, Pencil, Users, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Studio } from "@/components/studio-card";
+import { StudioImageUpload } from "@/components/studio-image-upload";
 import { toast } from "@/components/ui/toast";
 
 const inputClass =
@@ -34,6 +35,8 @@ export function EditStudioModal({
   defaultOpen?: boolean;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const [imageUrl, setImageUrl] = useState(studio.imageUrl || "");
+  const [imageUploading, setImageUploading] = useState(false);
   const router = useRouter();
   const closeEditor = () => {
     if (defaultOpen) {
@@ -53,7 +56,22 @@ export function EditStudioModal({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (imageUploading) return;
     const form = new FormData(e.currentTarget);
+    const openingTime = form.get("openingTime");
+    const closingTime = form.get("closingTime");
+    if (
+      typeof openingTime !== "string" ||
+      typeof closingTime !== "string" ||
+      openingTime >= closingTime
+    ) {
+      toast.add({
+        type: "error",
+        title: "Invalid studio hours",
+        description: "Closing time must be later than opening time.",
+      });
+      return;
+    }
     const data = Object.fromEntries(form.entries());
 
     try {
@@ -260,22 +278,45 @@ export function EditStudioModal({
                   </div>
                 </div>
 
-                <div>
-                  <label htmlFor="edit-image" className={labelClass}>
-                    Studio Image URL
-                  </label>
-                  <div className="relative">
-                    <Image className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted-foreground" />
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="edit-opening-time" className={labelClass}>
+                      Opening Time <span className="text-red-500">*</span>
+                    </label>
                     <input
-                      id="edit-image"
-                      name="imageUrl"
-                      type="url"
-                      defaultValue={studio.imageUrl || ""}
+                      id="edit-opening-time"
+                      name="openingTime"
+                      type="time"
+                      required
+                      defaultValue={studio.openingTime || "09:00"}
                       className={inputClass}
-                      placeholder="https://..."
                     />
                   </div>
+                  <div>
+                    <label htmlFor="edit-closing-time" className={labelClass}>
+                      Closing Time <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="edit-closing-time"
+                      name="closingTime"
+                      type="time"
+                      required
+                      defaultValue={studio.closingTime || "18:00"}
+                      className={inputClass}
+                    />
+                  </div>
+                  <p className="text-sm text-muted-foreground sm:col-span-2">
+                    Bookable times are offered in one-hour slots within these
+                    hours.
+                  </p>
                 </div>
+
+                <StudioImageUpload
+                  id="edit-image"
+                  value={imageUrl}
+                  onChange={setImageUrl}
+                  onUploadingChange={setImageUploading}
+                />
 
                 {/* Amenities */}
                 <div>
@@ -335,9 +376,10 @@ export function EditStudioModal({
 
                 <button
                   type="submit"
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#7c3aed] text-sm font-bold text-white shadow-md transition-colors hover:bg-[#6d28d9]"
+                  disabled={imageUploading}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#7c3aed] text-sm font-bold text-white shadow-md transition-colors hover:bg-[#6d28d9] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Save Changes
+                  {imageUploading ? "Uploading image..." : "Save Changes"}
                 </button>
               </form>
             </div>
