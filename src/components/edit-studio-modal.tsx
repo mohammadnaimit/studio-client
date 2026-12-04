@@ -289,7 +289,7 @@ export function EditStudioModal({
                       type="time"
                       required
                       defaultValue={studio.openingTime || "09:00"}
-                      className={inputClass}
+                      className={`${inputClass} dark:[color-scheme:dark]`}
                     />
                   </div>
                   <div>
@@ -302,7 +302,7 @@ export function EditStudioModal({
                       type="time"
                       required
                       defaultValue={studio.closingTime || "18:00"}
-                      className={inputClass}
+                      className={`${inputClass} dark:[color-scheme:dark]`}
                     />
                   </div>
                   <p className="text-sm text-muted-foreground sm:col-span-2">

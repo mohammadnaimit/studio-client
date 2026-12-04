@@ -65,6 +65,11 @@ export default function AddStudioPage() {
   const [saving, setSaving] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>(() =>
+    amenities
+      .filter((amenity) => amenity.checked)
+      .map((amenity) => amenity.name),
+  );
   const [loadingSession, setLoadingSession] = useState(true);
   const [host, setHost] = useState<{ name: string; email: string } | null>(
     null,
@@ -153,6 +158,11 @@ export default function AddStudioPage() {
       });
       form.reset();
       setImageUrl("");
+      setSelectedAmenities(
+        amenities
+          .filter((amenity) => amenity.checked)
+          .map((amenity) => amenity.name),
+      );
       router.push("/my-studio-listings");
     } catch (error) {
       console.error(error);
@@ -346,7 +356,7 @@ export default function AddStudioPage() {
                   type="time"
                   required
                   defaultValue="09:00"
-                  className="h-11 bg-background dark:bg-input/30"
+                  className="h-11 bg-background dark:bg-input/30 dark:[color-scheme:dark]"
                 />
               </div>
               <div className="space-y-2">
@@ -359,7 +369,7 @@ export default function AddStudioPage() {
                   type="time"
                   required
                   defaultValue="18:00"
-                  className="h-11 bg-background dark:bg-input/30"
+                  className="h-11 bg-background dark:bg-input/30 dark:[color-scheme:dark]"
                 />
               </div>
               <p className="text-sm text-muted-foreground sm:col-span-2">
@@ -393,7 +403,14 @@ export default function AddStudioPage() {
                     <Checkbox
                       name="amenities"
                       value={amenity.name}
-                      defaultChecked={amenity.checked}
+                      checked={selectedAmenities.includes(amenity.name)}
+                      onCheckedChange={(checked) => {
+                        setSelectedAmenities((current) =>
+                          checked
+                            ? [...current, amenity.name]
+                            : current.filter((name) => name !== amenity.name),
+                        );
+                      }}
                       className="size-4"
                     />
                     {amenity.name}
