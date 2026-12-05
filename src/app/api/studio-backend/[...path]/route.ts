@@ -37,11 +37,19 @@ async function proxy(
     (request.method === "PATCH" && /^booking\/[^/]+$/.test(route));
   if (!allowed) return NextResponse.json({ msg: "Not found" }, { status: 404 });
 
-  const apiUrl = new URL(
+  const backendBaseUrl =
+    process.env.BACKEND_API_URL ?? process.env.NEXT_PUBLIC_API_URL;
+  if (!backendBaseUrl) {
+    return NextResponse.json(
+      { msg: "Backend API URL is not configured" },
+      { status: 500 },
+    );
+  }
+  const backendUrl = new URL(
     path.map(encodeURIComponent).join("/"),
-    `${process.env.BACKEND_API_URL ?? "http://localhost:8000"}/`,
+    `${backendBaseUrl.replace(/\/$/, "")}/`,
   );
-  apiUrl.search = request.nextUrl.search;
+  backendUrl.search = request.nextUrl.search;
 
   const body =
     request.method === "POST" || request.method === "PATCH"
@@ -58,7 +66,7 @@ async function proxy(
   if (!token) return NextResponse.json({ msg: "Unauthorized" }, { status: 401 });
 
   const send = (accessToken: string) =>
-    fetch(apiUrl, {
+    fetch(backendUrl, {
       method: request.method,
       headers: { ...Object.fromEntries(headers), authorization: `Bearer ${accessToken}` },
       body,

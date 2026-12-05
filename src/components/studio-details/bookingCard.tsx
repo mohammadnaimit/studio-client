@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { authClient } from "@/lib/auth-client";
+import { apiUrl } from "@/lib/api-url";
 
 type BookingCardProps = {
   studio: {
@@ -57,7 +58,7 @@ const BookingCard = ({ studio }: BookingCardProps) => {
 
       try {
         const response = await fetch(
-          `http://localhost:8000/studio/${studio._id}/availability?date=${encodeURIComponent(date)}`,
+          `${apiUrl}/studio/${studio._id}/availability?date=${encodeURIComponent(date)}`,
           { signal: controller.signal },
         );
         if (!response.ok) {

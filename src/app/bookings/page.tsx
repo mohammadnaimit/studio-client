@@ -2,6 +2,7 @@ import { Calendar, MapPin } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CancelBookingButton } from "@/components/bookings/cancel-booking-button";
+import { apiUrl } from "@/lib/api-url";
 import { getServerSession } from "@/lib/server-session";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
@@ -43,7 +44,7 @@ const MyBookingsPage = async () => {
   try {
     const token = await getTokenFromServer();
     const res = await fetch(
-      `http://localhost:8000/bookings?bookerEmail=${encodeURIComponent(email)}`,
+      `${apiUrl}/bookings?bookerEmail=${encodeURIComponent(email)}`,
       {
         cache: "no-store",
         headers: {

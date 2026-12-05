@@ -14,6 +14,7 @@ import BookingCard from "@/components/studio-details/bookingCard";
 import { StudioGallery } from "@/components/studio-details/studio-gallery";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { apiUrl } from "@/lib/api-url";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 // navbar-এর usePathname কারণে blocking route — ডাটা আসা পর্যন্ত অপেক্ষা করে
@@ -99,7 +100,7 @@ const StudioDetails = async ({
     
     const token = await getTokenFromServer();
     
-    const res = await fetch(`http://localhost:8000/studio/${id}`, {
+    const res = await fetch(`${apiUrl}/studio/${id}`, {
       headers: { authorization: `Bearer ${token}` },
       cache: "no-store",
     });

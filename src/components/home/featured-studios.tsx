@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 import { connection } from "next/server";
 import type { Studio } from "@/components/shared/studio-card";
 import { StudioCard } from "@/components/shared/studio-card";
+import { apiUrl } from "@/lib/api-url";
 import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 export async function FeaturedStudios() {
@@ -11,7 +12,7 @@ export async function FeaturedStudios() {
 
   try {
     const token = await getTokenFromServer();
-    const response = await fetch("http://localhost:8000/studios?limit=6", {
+    const response = await fetch(`${apiUrl}/studios?limit=6`, {
       cache: "no-store",
       headers: { authorization: `Bearer ${token}` },
     });
