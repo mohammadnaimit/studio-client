@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import DeleteStudioDialog from "@/components/my-studio-listings/delete-studio-dialog";
 import { EditStudioModal } from "@/components/my-studio-listings/edit-studio-modal";
 import type { Studio } from "@/components/shared/studio-card";
-import { getServerAuthHeaders, getServerSession } from "@/lib/server-session";
+import { getServerSession } from "@/lib/server-session";
+import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 // ব্যাকএন্ড থেকে প্রতিবার ফ্রেশ ডাটা — প্রিরেন্ডার নয়
 export const instant = false;
@@ -17,9 +18,15 @@ const MyStudioListing = async () => {
   if (!session) redirect("/sign-in?next=/my-studio-listings");
 
   const email = session.user.email.toLowerCase();
+  const token = await getTokenFromServer();
+  if (!token) throw new Error("Could not retrieve an access token.");
+
   const res = await fetch(
     `http://localhost:8000/studios?ownerEmail=${encodeURIComponent(email)}`,
-    { cache: "no-store", headers: await getServerAuthHeaders() },
+    {
+      cache: "no-store",
+      headers: { authorization: `Bearer ${token}` },
+    },
   );
   if (!res.ok) throw new Error(`Studio API returned ${res.status}`);
   const data = await res.json();

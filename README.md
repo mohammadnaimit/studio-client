@@ -31,10 +31,14 @@ StudioSpace is a marketplace for discovering, listing, and booking creative stud
 
 ```env
 BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
 NEXT_PUBLIC_API_URL=http://localhost:8000
+BACKEND_API_URL=http://localhost:8000
 MONGODB_URI=your-mongodb-connection-string
 GOOGLE_CLIENT_ID=your-google-oauth-client-id
 GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=your-cloudinary-cloud-name
+NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your-cloudinary-upload-preset
 ```
 
 Keep database and OAuth credentials private. Configure the Google OAuth callback URL for the local Better Auth endpoint and use the deployed client URL in production.

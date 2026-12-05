@@ -75,7 +75,7 @@ export function EditStudioModal({
     const data = Object.fromEntries(form.entries());
 
     try {
-      const res = await fetch(`http://localhost:8000/studio/${studio._id}`, {
+      const res = await fetch(`/api/studio-backend/studio/${studio._id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, amenities: form.getAll("amenities") }),

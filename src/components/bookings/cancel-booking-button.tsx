@@ -23,11 +23,9 @@ export function CancelBookingButton({ bookingId }: { bookingId: string }) {
     setCancelling(true);
     try {
       const response = await fetch(
-        `http://localhost:8000/booking/${bookingId}`,
+        `/api/studio-backend/booking/${bookingId}`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: "Cancelled" }),
         },
       );
       if (!response.ok) {

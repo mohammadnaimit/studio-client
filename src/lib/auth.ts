@@ -2,7 +2,7 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { MongoClient } from "mongodb";
-
+import { jwt } from "better-auth/plugins"
 const client = new MongoClient(process.env.MONGODB_URI as string);
 const db = client.db("StudioSpace");
 
@@ -10,6 +10,21 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
+  },
+  plugins: [jwt()],
+  session: {
+    cookieCache: {
+      enabled: true,
+      strategy: "jwt",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    }
+  },
+  advanced: {
+    defaultCookieAttributes: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+    },
   },
   socialProviders: {
     google: {
@@ -37,4 +52,5 @@ export const auth = betterAuth({
       }
     }),
   },
+  
 });

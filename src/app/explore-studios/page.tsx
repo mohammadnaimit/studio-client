@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { ExploreStudiosClient } from "@/components/explore-studios/explore-studios-client";
 import type { Studio } from "@/components/shared/studio-card";
+import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 export const instant = false;
 
@@ -9,8 +10,10 @@ const ExploreStudiosPage = async () => {
   let studios: Studio[] = [];
   let loadError = false;
   try {
+    const token = await getTokenFromServer();
     const res = await fetch("http://localhost:8000/studios", {
       cache: "no-store",
+      headers: { authorization: `Bearer ${token}` },
     });
     if (!res.ok) throw new Error(`Studio API returned ${res.status}`);
     const data: unknown = await res.json();

@@ -2,7 +2,8 @@ import { Calendar, MapPin } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CancelBookingButton } from "@/components/bookings/cancel-booking-button";
-import { getServerAuthHeaders, getServerSession } from "@/lib/server-session";
+import { getServerSession } from "@/lib/server-session";
+import { getTokenFromServer } from "@/lib/getTokenFromServer";
 
 // ব্যাকএন্ড থেকে প্রতিবার ফ্রেশ ডাটা — প্রিরেন্ডার নয়
 export const instant = false;
@@ -40,11 +41,16 @@ const MyBookingsPage = async () => {
   let bookings: Booking[] = [];
   let loadError = false;
   try {
+    const token = await getTokenFromServer();
     const res = await fetch(
       `http://localhost:8000/bookings?bookerEmail=${encodeURIComponent(email)}`,
       {
         cache: "no-store",
-        headers: await getServerAuthHeaders(),
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ bookerEmail: email }),
       },
     );
     if (!res.ok) throw new Error(`Booking API returned ${res.status}`);

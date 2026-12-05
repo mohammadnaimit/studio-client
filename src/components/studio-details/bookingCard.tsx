@@ -120,11 +120,9 @@ const BookingCard = ({ studio }: BookingCardProps) => {
         return;
       }
 
-      const res = await fetch("http://localhost:8000/booking", {
+      const res = await fetch("/api/studio-backend/booking", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           studioId: studio._id,
           title: studio.title || "Untitled Studio",
@@ -132,11 +130,8 @@ const BookingCard = ({ studio }: BookingCardProps) => {
           imageUrl: studio.imageUrl || "",
           hourlyRate,
           securityDeposit,
-          bookerEmail: session.user.email,
           date,
           startTime: selectedSlot,
-          status: "Pending",
-          bookedAt: new Date().toISOString(),
         }),
       });
       if (!res.ok) {

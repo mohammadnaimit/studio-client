@@ -135,11 +135,10 @@ export default function AddStudioPage() {
     };
 
     try {
-      const response = await fetch("http://localhost:8000/add-studio", {
+
+      const response = await fetch("/api/studio-backend/add-studio", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
 
